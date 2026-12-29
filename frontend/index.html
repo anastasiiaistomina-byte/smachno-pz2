@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uk"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Смачно! — ПЗ №2</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f7f5eb;color:#213e34;margin:0}
+main{max-width:890px;margin:50px auto;padding:24px} h1{font-size:38px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:24px 0}
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px}
+.status{color:#64766a}.ok{color:#187344}.bad{color:#b43e31}
+button{background:#22724a;color:white;border:0;border-radius:7px;padding:12px 18px;font-size:15px;cursor:pointer}
+a{color:#22724a}
+</style></head>
+<body><main><h1>Смачно!</h1><p>ПЗ №2 · Стан інфраструктури мікросервісного застосунку</p>
+<div class="grid">
+<div class="card"><h2>Users Service</h2><p>Користувачі</p><p id="users" class="status">Перевірка...</p></div>
+<div class="card"><h2>Menu Service</h2><p>Меню</p><p id="menu" class="status">Перевірка...</p></div>
+<div class="card"><h2>Order Service</h2><p>Замовлення</p><p id="orders" class="status">Перевірка...</p></div>
+</div><button onclick="check()">Оновити стан</button>
+<p><a href="http://localhost:15672" target="_blank" rel="noopener">RabbitMQ</a> · <a href="http://localhost:9090/targets" target="_blank" rel="noopener">Prometheus</a></p>
+<p>На цьому етапі реалізовано каркаси сервісів. Бізнес-функції заплановано на ПЗ №3.</p></main>
+<script>
+async function check(){
+  await Promise.all(['users','menu','orders'].map(async name=>{
+    const el=document.getElementById(name);el.className='status';el.textContent='Перевірка...';
+    try{
+      const response=await fetch('/api/'+name+'/health',{cache:'no-store'});
+      const data=await response.json();
+      if(!response.ok || data.status!=='ok') throw new Error('not ready');
+      el.textContent='✓ Працює · БД підключено';el.className='status ok';
+    }catch{el.textContent='✗ Сервіс або БД недоступні';el.className='status bad';}
+  }));
+}
+check();
+</script></body></html>

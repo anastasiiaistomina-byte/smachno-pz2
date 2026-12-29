@@ -1,0 +1,35 @@
+digraph G {
+graph [rankdir=TB, bgcolor="white", pad=.22, nodesep=.38, ranksep=.55, fontname="DejaVu Sans", fontsize=14];
+node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, color="#366351", fillcolor="#EEF5EF", margin=".18,.11"];
+edge [fontname="DejaVu Sans", fontsize=10, color="#426C5A", arrowsize=.75];
+client [label="Браузер
+localhost:8080",fillcolor="#FFF4DC"];
+subgraph cluster_net {
+label="Docker Compose — мережа food-net";style="rounded,dashed";color="#9EBAAA";fontname="DejaVu Sans";
+front [label="frontend · Nginx
+80"];
+u [label="users-service · Flask
+8000"];m [label="menu-service · Flask
+8000"];o [label="orders-service · Flask
+8000"];
+ud [shape=cylinder,label="users-db
+PostgreSQL:5432
+users_db"];md [shape=cylinder,label="menu-db
+PostgreSQL:5432
+menu_db"];od [shape=cylinder,label="orders-db
+PostgreSQL:5432
+orders_db"];
+rabbit [label="RabbitMQ
+AMQP:5672 · UI:15672",fillcolor="#FFF4DC"];
+prom [label="Prometheus
+9090",fillcolor="#FFF4DC"];
+{rank=same;u;m;o}
+{rank=same;ud;md;od}
+{rank=same;rabbit;prom}
+front -> u [label="HTTP"];front -> m [label="HTTP"];front -> o [label="HTTP"];
+u -> ud [label="SQL"];m -> md [label="SQL"];o -> od [label="SQL"];
+u -> rabbit [style=dashed,label="ПЗ №4",constraint=false];m -> rabbit [style=dashed,constraint=false];o -> rabbit [style=dashed,constraint=false];
+prom -> u [style=dotted,label="/metrics",constraint=false];prom -> m [style=dotted,constraint=false];prom -> o [style=dotted,constraint=false];
+}
+client -> front [label="8080:80"];
+}
